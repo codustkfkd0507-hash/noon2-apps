@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Build one Capacitor app into an Android App Bundle (.aab).
+# Usage: RUN_NUMBER=<ci run number> bash scripts/build_aab.sh <noon2cafe|noon2bounce>
+set -euo pipefail
+
+APP="${1:?usage: build_aab.sh <app dir>}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+# Play Console versionCode base per app (monotonically increasing with CI run number)
+case "$APP" in
+  noon2cafe)   BASE_VERSION_CODE=1 ;;
+  noon2bounce) BASE_VERSION_CODE=2 ;;
+  *)           BASE_VERSION_CODE=1 ;;
+esac
+RUN_NUMBER="${RUN_NUMBER:-1}"
+VERSION_CODE=$(( BASE_VERSION_CODE + RUN_NUMBER - 1 ))
+
+echo "=== [$APP] npm install ==="
+(cd "$APP" && npm install --no-audit --no-fund)
+
+echo "=== [$APP] cap add android ==="
+(cd "$APP" && npx cap add android)
+
+echo "=== [$APP] cap sync android ==="
+(cd "$APP" && npx cap sync android)
+
+echo "=== [$APP] prepare android project (version $VERSION_CODE) ==="
+python3 scripts/prepare_android.py "$APP" "$VERSION_CODE"
+
+echo "=== [$APP] gradle bundleRelease ==="
+(cd "$APP/android" && ./gradlew bundleRelease --no-daemon --stacktrace)
+
+OUT_DIR="$APP/android/app/build/outputs/bundle/release"
+AAB="$OUT_DIR/app-release.aab"
+if [ ! -f "$AAB" ]; then
+  echo "ERROR: $AAB was not produced" >&2
+  ls -la "$OUT_DIR" || true
+  exit 1
+fi
+if [ -z "${KEYSTORE_BASE64:-}" ]; then
+  mv "$AAB" "$OUT_DIR/app-release-unsigned.aab"
+  echo "NOTE: no keystore secret -> saved as app-release-unsigned.aab"
+else
+  echo "Signed release bundle ready: $AAB"
+fi
+ls -lh "$OUT_DIR"

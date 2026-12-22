@@ -1,0 +1,18 @@
+{
+  "appId": "com.noon2night.cafe",
+  "appName": "눈투나잇 카페",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#f8eedd"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#f8eedd",
+      "showSpinner": false
+    }
+  }
+}

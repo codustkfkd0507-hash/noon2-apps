@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090B1A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="눈투바운스 네온 갤러그 — 비트에 맞춰 쏘는 네온 슈팅 아케이드">
+<link rel="icon" href="data:,">
+<title>네온 갤러그 · 눈투바운스</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="home">
+
+<!-- ===== 배경 캔버스 & 입력 레이어 ===== -->
+<canvas id="game" aria-label="네온 갤러그 게임 화면"></canvas>
+<div id="playLayer" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- ===== 인게임 HUD ===== -->
+<header id="hud" class="hud" aria-label="게임 상태">
+  <div class="hud-row hud-top">
+    <div class="score-box">
+      <span class="hud-label">SCORE</span>
+      <span class="hud-score" id="hudScore">0</span>
+    </div>
+    <div class="hud-spacer"></div>
+    <div class="pill coin-pill" title="보유 코인">
+      <span class="coin-ico">●</span><span id="hudCoins">0</span>
+    </div>
+    <button class="icon-btn" id="btnMute" aria-label="음소거 켜기/끄기" title="음소거">🔊</button>
+    <button class="icon-btn" id="btnPause" aria-label="일시정지" title="일시정지">❚❚</button>
+  </div>
+
+  <div class="hud-row hud-fever">
+    <span class="wave-chip" id="hudWave">WAVE 01</span>
+    <div class="fever-wrap" id="feverWrap">
+      <div class="fever-track"><div class="fever-fill" id="feverFill"></div></div>
+      <span class="fever-label" id="feverLabel">FEVER</span>
+    </div>
+    <span class="fever-pct" id="feverPct">0%</span>
+  </div>
+</header>
+
+<!-- 하단 좌측: 기체 내구도 · 버프 / 하단 우측: NOVA·FEVER 버튼 -->
+<div id="hudBottom" class="hud-bottom">
+  <div class="hull-box">
+    <span class="hud-label" id="hullLabel">HULL 100 · SH 20</span>
+    <div class="hull-bars" id="hullPips"></div>
+    <div class="buff-row" id="buffRow"></div>
+  </div>
+  <button id="btnSpecial" class="special-btn" aria-label="노바 밤 또는 피버 발동">
+    <span class="special-ring"></span>
+    <span class="special-label" id="specialLabel">NOVA</span>
+    <span class="special-count" id="specialCount">×1</span>
+  </button>
+</div>
+<div id="hint" class="hint">드래그 이동 · 자동 연사 · 링 겹칠 때 탭 = BEAT · 더블탭 = NOVA</div>
+
+<!-- ===== 타이틀 화면 ===== -->
+<section id="screenHome" class="screen screen-home" aria-label="타이틀">
+  <div class="home-inner">
+    <div class="home-head">
+      <div class="kicker">NOON2BOUNCE ARCADE · VOL.02</div>
+      <h1 class="logo">
+        <span class="logo-line">네온 갤러그</span>
+      </h1>
+      <div class="logo-sub">NOON2BOUNCE BEAT SHOOTER · V2</div>
+    </div>
+
+    <div class="ship-preview">
+      <div class="sp-ring r1"></div>
+      <div class="sp-ring r2"></div>
+      <div class="sp-glow"></div>
+      <img src="assets/player_ship.png" alt="플레이어 기체 미리보기" draggable="false">
+      <div class="sp-chip" id="homeTrackChip">♪ NEON RUSH · 132 BPM</div>
+    </div>
+
+    <div class="stats-card">
+      <div class="stat">
+        <span class="stat-label">최고 점수</span>
+        <span class="stat-val cyan" id="homeBest">0</span>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat">
+        <span class="stat-label">최고 웨이브</span>
+        <span class="stat-val orange" id="homeBestWave">1</span>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat">
+        <span class="stat-label">보유 코인</span>
+        <span class="stat-val gold" id="homeCoins">0</span>
+      </div>
+    </div>
+
+    <div class="home-actions">
+      <button id="btnStart" class="btn btn-start">▶ 게임 시작</button>
+      <div class="btn-row">
+        <button id="btnBgm" class="btn btn-ghost" aria-pressed="true">🎵 BGM <span id="bgmLabel">ON</span></button>
+        <button id="btnShop" class="btn btn-ghost">🛠 업그레이드 상점</button>
+      </div>
+      <div class="vol-row">
+        <span class="vol-ico">🔊</span>
+        <input id="volRange" class="vol-range" type="range" min="0" max="100" step="1" value="65" aria-label="볼륨">
+        <span id="volVal" class="vol-val">65%</span>
+      </div>
+    </div>
+
+    <div class="home-foot">드래그 이동 · 자동 연사 · 링 겹칠 때 탭 = BEAT PERFECT · 더블탭/우하단 = NOVA · 100% = FEVER<br>♪ NEON RUSH · BREAK THE GRID — Noon2Bounce Original</div>
+  </div>
+</section>
+
+<!-- ===== 업그레이드 상점 ===== -->
+<section id="screenShop" class="screen" aria-label="업그레이드 상점">
+  <div class="modal shop-modal">
+    <div class="modal-head">
+      <div>
+        <div class="kicker">UPGRADE LAB</div>
+        <h2 class="modal-title">업그레이드 상점</h2>
+      </div>
+      <div class="pill coin-pill big"><span class="coin-ico">●</span><span id="shopCoins">0</span></div>
+    </div>
+    <div class="shop-trail" id="shopTrail"></div>
+    <div class="shop-rows" id="shopRows"></div>
+    <div class="shop-ads">
+      <button id="btnShopAd" class="btn btn-ad">📺 광고 보고 코인 +40</button>
+      <button id="btnRemoveAds" class="btn btn-pro">
+        <span class="pro-badge">PRO</span>
+        <span id="removeAdsLabel">광고 제거 · ₩4,900</span>
+      </button>
+    </div>
+    <button id="btnShopClose" class="btn btn-ghost btn-wide">뒤로</button>
+  </div>
+</section>
+
+<!-- ===== 일시정지 ===== -->
+<section id="screenPause" class="screen" aria-label="일시정지">
+  <div class="modal small-modal">
+    <div class="kicker">PAUSED</div>
+    <h2 class="modal-title">일시정지</h2>
+    <div class="pause-stats" id="pauseStats"></div>
+    <button id="btnResume" class="btn btn-start">▶ 계속하기</button>
+    <button id="btnPauseRestart" class="btn btn-ghost">↻ 처음부터 다시</button>
+    <button id="btnPauseHome" class="btn btn-ghost">🏠 홈으로</button>
+  </div>
+</section>
+
+<!-- ===== 게임 오버 ===== -->
+<section id="screenOver" class="screen" aria-label="게임 오버">
+  <div class="modal over-modal">
+    <div class="kicker red">GAME OVER</div>
+    <div class="over-quote" id="overQuote"></div>
+    <div class="over-score-wrap">
+      <span class="over-score-label">SCORE</span>
+      <span class="over-score" id="overScore">0</span>
+      <span class="new-record" id="newRecord">★ NEW RECORD ★</span>
+      <span class="over-best">BEST <b id="overBest">0</b></span>
+    </div>
+    <div class="over-grid">
+      <div class="og"><span>도달 웨이브</span><b id="overWave">1</b></div>
+      <div class="og"><span>최고 콤보</span><b id="overCombo">0</b></div>
+      <div class="og"><span>획득 코인</span><b id="overCoins">+0</b></div>
+      <div class="og graze"><span>아슬아슬 회피</span><b id="overGraze">0</b></div>
+    </div>
+    <div class="over-gap" id="overGap"></div>
+    <div class="over-reward" id="overReward"></div>
+    <div class="over-medals" id="overMedals"></div>
+    <div class="over-actions">
+      <button id="btnRevive" class="btn btn-ad">📺 광고 보고 부활 <small>(1회)</small></button>
+      <button id="btnCoin2x" class="btn btn-gold">📺 광고 보고 코인 2배</button>
+      <div class="btn-row">
+        <button id="btnOverShop" class="btn btn-ghost">🛠 상점</button>
+        <button id="btnRestart" class="btn btn-start btn-restart">▶ 다시 시작</button>
+      </div>
+      <button id="btnOverHome" class="btn btn-ghost btn-wide">🏠 홈으로</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 보상형 광고 모의 모달 ===== -->
+<div id="adOverlay" class="ad-overlay" role="dialog" aria-modal="true" aria-label="광고">
+  <div class="ad-card">
+    <div class="ad-top"><span class="ad-tag">AD</span><span id="adTitle">보상 광고</span></div>
+    <div class="ad-creative" id="adCreative">
+      <div class="ad-head" id="adHead"></div>
+      <div class="ad-body" id="adBody"></div>
+    </div>
+    <div class="ad-progress"><div class="ad-bar" id="adBar"></div></div>
+    <div class="ad-timer" id="adTimer">5초 후 보상을 받을 수 있어요</div>
+    <button id="adClose" class="btn btn-start" disabled>보상 받기</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/monetization.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "appId": "com.noon2bounce.beatshooter",
+  "appName": "눈투바운스 네온 갤러그",
+  "webDir": "www",
+  "version": "2.0.0",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

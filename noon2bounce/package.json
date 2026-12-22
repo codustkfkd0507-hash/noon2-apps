@@ -1,0 +1,26 @@
+{
+  "name": "noon2bounce-beat-shooter",
+  "version": "2.0.0",
+  "private": true,
+  "description": "눈투바운스 네온 갤러그 (Noon2Bounce: Neon Galaga) v2.0.0 — 132 BPM 네온 아케이드 슈터 + Capacitor 패키지 설정",
+  "author": "Noon2Bounce",
+  "license": "UNLICENSED",
+  "scripts": {
+    "serve:www": "python3 -m http.server 8080 --directory www",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "android:aab": "cd android && ./gradlew bundleRelease",
+    "android:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

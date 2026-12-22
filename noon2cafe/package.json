@@ -1,0 +1,24 @@
+{
+  "name": "noon2cafe",
+  "version": "2.1.0",
+  "private": true,
+  "description": "눈투나잇 카페 v2.1 — 힐링 방치형 카페 경영 (정적 웹 앱 + Capacitor Android 패키지)",
+  "scripts": {
+    "serve:www": "python3 -m http.server 8080 --directory www",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "android:aab": "cd android && ./gradlew bundleRelease",
+    "android:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
