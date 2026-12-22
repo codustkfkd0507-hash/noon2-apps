@@ -1,0 +1,64 @@
+name: Build Android AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Which app to build"
+        type: choice
+        default: all
+        options: [all, noon2cafe, noon2bounce]
+  push:
+    branches: [main]
+    paths:
+      - 'noon2cafe/**'
+      - 'noon2bounce/**'
+      - 'scripts/**'
+      - '.github/workflows/build-android-aab.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-aab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CI: "true"
+      RUN_NUMBER: ${{ github.run_number }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+      - name: Build AAB
+        run: |
+          APPS="${{ github.event.inputs.app }}"
+          if [ -z "$APPS" ] || [ "$APPS" = "all" ]; then APPS="noon2cafe noon2bounce"; fi
+          for app in $APPS; do
+            bash scripts/build_aab.sh "$app"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noon2-aab-run${{ github.run_number }}
+          path: |
+            noon2cafe/android/app/build/outputs/bundle/release/*.aab
+            noon2bounce/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
