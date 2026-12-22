@@ -9,16 +9,19 @@
    · transactionId 로 중복 보상 방지
    · 취소·실패 시 쿨타임·일일 횟수는 차감하지 않음 (게임 쪽 규칙)
    ------------------------------------------------------------
-   실제 출시 시: CONFIG.mode = "capacitor" 로 바꾸고
-   capacitorRewardedAd / capacitorPurchase 안의 예시를 실제 플러그인 호출로 교체
+   출시(AdMob) 모드: CONFIG.mode = "capacitor"
+   · 네이티브 앱(Capacitor Android)에서는 @capacitor-community/admob 보상형 광고를 호출
+   · 일반 브라우저(미리보기)에서는 Capacitor 가 없으므로 기존 시뮬레이션 오버레이를 그대로 사용
+   · capacitorPurchase(인앱결제)는 아직 미구현(별도 Play Billing 작업)
    ============================================================ */
 (function () {
   var CONFIG = {
-    mode: "simulation", /* "simulation" | "capacitor" */
+    mode: "capacitor", /* "simulation" | "capacitor" */
     simulationAdSeconds: 4,
     simulationPurchaseDelayMs: 550,
     admob: {
-      rewardedAdUnitId: "ca-app-pub-3940256099942544/5224354917", /* Google 공식 테스트 보상형 ID */
+      /* Google 공식 테스트 보상형 광고 단위 ID. 실제 AdMob 광고 단위 ID로 교체하고 testMode:false 로 바꿀 것 */
+      rewardedAdUnitId: "ca-app-pub-3940256099942544/5224354917",
       testMode: true
     },
     placements: {
@@ -159,23 +162,82 @@
     });
   }
 
-  /* ---------- Capacitor(실제 출시) 자리 ---------- */
+  /* ---------- Capacitor(실제 출시) — AdMob 보상형 ----------
+     @capacitor-community/admob 9.x (Android, Capacitor 9) 기준
+     1) UMP 동의(requestConsentInfo → 필요 시 showConsentForm) → canRequestAds 확인
+     2) AdMob.initialize() 1회 (실패 시 다음 요청에서 재시도)
+     3) prepareRewardVideoAd → showRewardVideoAd() : 보상을 받으면 resolve, 중도 닫으면 REWARDED_AD_CANCELLED 로 reject
+  ------------------------------------------------ */
+  var admobReady = null;
+  var admobRewardedBusy = false;
+
+  function isNativeApp() {
+    try {
+      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+    } catch (e) { return false; }
+  }
+  function getAdMobPlugin() {
+    return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) || null;
+  }
+  function ensureAdMobReady(AdMob) {
+    if (admobReady) return admobReady;
+    admobReady = AdMob.requestConsentInfo()
+      .then(function (info) {
+        if (info && info.isConsentFormAvailable && info.status === "REQUIRED") {
+          return AdMob.showConsentForm();
+        }
+        return info;
+      })
+      .then(function (info) {
+        if (!info || !info.canRequestAds) {
+          var e = new Error("consent_not_available");
+          e.code = "CONSENT_NOT_AVAILABLE";
+          throw e;
+        }
+        return AdMob.initialize();
+      })
+      .catch(function (err) {
+        admobReady = null; /* 실패하면 다음 요청 때 다시 시도 */
+        throw err;
+      });
+    return admobReady;
+  }
+
   function capacitorRewardedAd(placement) {
-    /* 실제 구현 예시:
-      var AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-      if (!AdMob) return Promise.resolve({ status:"failed", placement:placement, source:"capacitor", reason:"admob_plugin_missing" });
-      return AdMob.prepareRewardVideoAd({ adId: CONFIG.admob.rewardedAdUnitId, isTesting: CONFIG.admob.testMode })
-        .then(function(){ return AdMob.showRewardVideoAd(); })
-        .then(function(reward){
-          return reward && reward.amount > 0
-            ? { status:"completed", placement:placement, source:"capacitor", transactionId:makeTxn("ad"), reward:reward }
-            : { status:"failed", placement:placement, source:"capacitor", reason:"no_reward", transactionId:makeTxn("ad") };
-        })
-        .catch(function(err){
-          return { status:"failed", placement:placement, source:"capacitor", reason:String((err && err.message) || err), transactionId:makeTxn("ad") };
+    var AdMob = getAdMobPlugin();
+    if (!AdMob) {
+      return Promise.resolve({ status: "failed", placement: placement, source: "capacitor", reason: "admob_plugin_missing", transactionId: makeTxn("ad") });
+    }
+    if (admobRewardedBusy) {
+      return Promise.resolve({ status: "failed", placement: placement, source: "capacitor", reason: "busy", transactionId: makeTxn("ad") });
+    }
+    admobRewardedBusy = true;
+    return ensureAdMobReady(AdMob)
+      .then(function () {
+        return AdMob.prepareRewardVideoAd({
+          adId: CONFIG.admob.rewardedAdUnitId,
+          isTesting: !!CONFIG.admob.testMode
         });
-    */
-    return Promise.resolve({ status: "failed", placement: placement, source: "capacitor", reason: "not_implemented", transactionId: makeTxn("ad") });
+      })
+      .then(function () {
+        return AdMob.showRewardVideoAd();
+      })
+      .then(function (reward) {
+        admobRewardedBusy = false;
+        /* showRewardVideoAd 가 resolve 되면 보상 획득이 확인된 것 (수량은 광고 단위 설정값) */
+        return { status: "completed", placement: placement, source: "capacitor", transactionId: makeTxn("ad"), reward: reward };
+      })
+      .catch(function (err) {
+        admobRewardedBusy = false;
+        var code = (err && err.code) ? String(err.code) : "";
+        return {
+          status: code === "REWARDED_AD_CANCELLED" ? "cancelled" : "failed",
+          placement: placement,
+          source: "capacitor",
+          reason: code || String((err && err.message) || err),
+          transactionId: makeTxn("ad")
+        };
+      });
   }
 
   function capacitorPurchase(sku) {
@@ -188,7 +250,7 @@
     placements: CONFIG.placements,
     products: CONFIG.products,
     showRewardedAd: function (placement) {
-      if (CONFIG.mode === "capacitor") return capacitorRewardedAd(placement);
+      if (CONFIG.mode === "capacitor" && isNativeApp()) return capacitorRewardedAd(placement);
       return simulateRewardedAd(placement);
     },
     purchaseProduct: function (sku) {

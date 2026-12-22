@@ -4,6 +4,11 @@
 Usage: python3 scripts/prepare_android.py <app_dir> <version_code>
 
 - Sets versionName (from <app_dir>/package.json) and versionCode in android/app/build.gradle
+- If <app_dir>/admob.json exists (or env ADMOB_APP_ID is set), injects the AdMob application ID
+  into android/app/src/main/AndroidManifest.xml as
+  <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="…"/>
+  (Google Mobile Ads SDK crashes on start when this is missing.
+   Expected format: ca-app-pub-<16 digits>~<10 digits>)
 - If env KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD are set,
   writes the upload keystore + android/keystore.properties and patches build.gradle
   so the release build is signed automatically.
@@ -44,6 +49,46 @@ def main() -> int:
     print(f"[prepare] {app.name}: versionName={version_name} (patched={n_name}), versionCode={version_code} (patched={n_code})")
     if not (n_code and n_name):
         print("WARNING: versionCode/versionName not found in build.gradle", file=sys.stderr)
+
+    # ---- AdMob APPLICATION_ID meta-data ------------------------------------------------
+    admob_app_id = os.environ.get("ADMOB_APP_ID", "").strip()
+    admob_cfg = app / "admob.json"
+    if not admob_app_id and admob_cfg.exists():
+        try:
+            admob_app_id = str(json.loads(admob_cfg.read_text(encoding="utf-8")).get("appId", "")).strip()
+        except Exception as exc:  # noqa: BLE001
+            print(f"WARNING: cannot read {admob_cfg}: {exc}", file=sys.stderr)
+
+    manifest = app / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
+    if admob_app_id:
+        if not re.match(r"^ca-app-pub-\d{16}~\d{10}$", admob_app_id):
+            print(f"ERROR: invalid AdMob App ID {admob_app_id!r} (expected ca-app-pub-<16 digits>~<10 digits>)", file=sys.stderr)
+            return 1
+        if not manifest.exists():
+            print(f"missing {manifest}", file=sys.stderr)
+            return 1
+        m = manifest.read_text(encoding="utf-8")
+        # Drop a tag injected by an earlier run (or a hand-added one) and re-insert with the current value.
+        m = re.sub(
+            r'\s*<meta-data\b[^>]*android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID"[^>]*/>',
+            "",
+            m,
+        )
+        app_tag = re.search(r"<application\b[^>]*>", m)
+        if not app_tag:
+            print("WARNING: <application> tag not found in AndroidManifest.xml; AdMob App ID not injected", file=sys.stderr)
+        else:
+            meta = (
+                "\n        <!-- AdMob application ID (injected by scripts/prepare_android.py) -->\n"
+                "        <meta-data\n"
+                "            android:name=\"com.google.android.gms.ads.APPLICATION_ID\"\n"
+                f"            android:value=\"{admob_app_id}\" />"
+            )
+            m = m[: app_tag.end()] + meta + m[app_tag.end():]
+            manifest.write_text(m, encoding="utf-8")
+            print(f"[prepare] {app.name}: AdMob APPLICATION_ID meta-data injected ({admob_app_id})")
+    else:
+        print(f"[prepare] {app.name}: no admob.json / ADMOB_APP_ID -> AdMob meta-data skipped")
 
     ks_b64 = os.environ.get("KEYSTORE_BASE64", "").strip()
     if ks_b64:

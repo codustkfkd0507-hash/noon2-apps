@@ -1,0 +1,8 @@
+# app-ads.txt — 눈투나잇 앱 (눈투나잇 카페 / 눈투바운스 네온 갤러그)
+# Google AdMob 퍼블리셔 ID: pub-9330958239793871 (안채연) — 두 앱이 같은 게시자 계정이므로 파일 1개로 모두 커버합니다.
+# ★ 게시 위치 주의: AdMob 크롤러는 스토어 등록정보의 '개발자 웹사이트' 호스트 루트에서만
+#   https://<host>/app-ads.txt 를 찾습니다. 이 파일(docs/app-ads.txt)이 열리는
+#   https://codustkfkd0507-hash.github.io/noon2-apps/app-ads.txt 는 '서브패스'라서 AdMob 에서는 인식되지 않습니다.
+#   실제 게시는 루트 사이트 저장소 codustkfkd0507-hash.github.io 에 같은 내용으로!
+#   (→ https://codustkfkd0507-hash.github.io/app-ads.txt, 자세한 절차는 work/admob_prep/admob_integration_plan.md 4절)
+google.com, pub-9330958239793871, DIRECT, f08c47fec0942fa0

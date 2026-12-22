@@ -3,9 +3,9 @@
    눈투바운스 · 네온 갤러그 — 수익화 어댑터
    (AdMob 보상형 광고 · Google Play 인앱결제)
    ------------------------------------------------------------
-   - 기본값 mode: "simulation" → 지금 바로 웹/로컬에서 테스트 가능
-   - 출시 시 mode: "capacitor" 로 바꾸고 아래 capacitor* 함수의
-     주석 처리된 예시를 실제 플러그인 호출로 교체합니다.
+   - 기본값 mode: "capacitor" — 네이티브 앱(Capacitor Android)에서는 @capacitor-community/admob
+     보상형 광고를 호출하고, 일반 브라우저(미리보기)에서는 Capacitor 가 없으므로
+     기존 시뮬레이션 오버레이를 그대로 사용합니다.
    - 공개 인터페이스 (window.Noon2BounceMonetization):
        showRewardedAd(placement) → Promise<{ rewarded, placement, source, reason? }>
          placements: "revive" | "coins_2x" | "coin_bonus"
@@ -14,7 +14,7 @@
    ============================================================ */
 (function(){
   var CONFIG = {
-    mode: "simulation", /* "simulation" | "capacitor" */
+    mode: "capacitor", /* "simulation" | "capacitor" */
 
     /* Google AdMob — 아래 ID는 Google 공식 테스트 보상형 광고 단위 ID입니다.
        Play Console 승인 후 실제 광고 단위 ID·App ID로 교체하고 testMode:false 로 바꾸세요. */
@@ -118,38 +118,81 @@
     });
   }
 
-  /* ---------- Capacitor(실제 출시) 모드 ----------
+  /* ---------- Capacitor(실제 출시) 모드 — AdMob 보상형 ----------
      준비물:
-       npm install @capacitor/core @capacitor/android @capacitor/cli
-       npm install @capacitor-community/admob          ← AdMob 보상형 광고
-       (결제) Play Billing 플러그인 또는 네이티브 BillingClient 래퍼
-     AndroidManifest.xml:
-       <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
-                  android:value="ca-app-pub-실제APPID~실제값" />
+       npm install --save-exact @capacitor-community/admob@9.1.2   ← Capacitor 9 / Android API 26+
+       AndroidManifest.xml 에 AdMob App ID 메타데이터 (scripts/prepare_android.py 가 자동 주입)
+     흐름: UMP 동의 → AdMob.initialize() 1회 → prepareRewardVideoAd → showRewardVideoAd
+     · showRewardVideoAd 가 resolve 되면 보상 획득 (중도 닫으면 REWARDED_AD_CANCELLED 로 reject)
   ------------------------------------------------ */
-  function capacitorRewardedAd(placement){
-    /*
-      실제 구현 예시:
+  var admobReady = null;
+  var admobRewardedBusy = false;
 
-      var AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-      if(!AdMob){
-        return Promise.resolve({ rewarded:false, placement:placement, source:"capacitor", reason:"admob_plugin_missing" });
-      }
-      return AdMob.prepareRewardVideoAd({
-        adId: CONFIG.admob.rewardedAdUnitId,
-        isTesting: CONFIG.admob.testMode
-      }).then(function(){
-        return AdMob.showRewardVideoAd();
-      }).then(function(reward){
-        if(reward && reward.amount > 0){
-          return { rewarded:true, placement:placement, source:"capacitor", reward:reward };
+  function isNativeApp(){
+    try{
+      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+    }catch(e){ return false; }
+  }
+  function getAdMobPlugin(){
+    return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) || null;
+  }
+  function ensureAdMobReady(AdMob){
+    if(admobReady) return admobReady;
+    admobReady = AdMob.requestConsentInfo()
+      .then(function(info){
+        if(info && info.isConsentFormAvailable && info.status === "REQUIRED"){
+          return AdMob.showConsentForm();
         }
-        return { rewarded:false, placement:placement, source:"capacitor", reason:"no_reward" };
-      }).catch(function(err){
-        return { rewarded:false, placement:placement, source:"capacitor", reason:String((err && err.message) || err) };
+        return info;
+      })
+      .then(function(info){
+        if(!info || !info.canRequestAds){
+          var e = new Error("consent_not_available");
+          e.code = "CONSENT_NOT_AVAILABLE";
+          throw e;
+        }
+        return AdMob.initialize();
+      })
+      .catch(function(err){
+        admobReady = null; /* 실패하면 다음 요청 때 다시 시도 */
+        throw err;
       });
-    */
-    return Promise.resolve({ rewarded: false, placement: placement, source: "capacitor", reason: "not_implemented" });
+    return admobReady;
+  }
+
+  function capacitorRewardedAd(placement){
+    var AdMob = getAdMobPlugin();
+    if(!AdMob){
+      return Promise.resolve({ rewarded:false, placement:placement, source:"capacitor", reason:"admob_plugin_missing" });
+    }
+    if(admobRewardedBusy){
+      return Promise.resolve({ rewarded:false, placement:placement, source:"capacitor", reason:"busy" });
+    }
+    admobRewardedBusy = true;
+    return ensureAdMobReady(AdMob)
+      .then(function(){
+        return AdMob.prepareRewardVideoAd({
+          adId: CONFIG.admob.rewardedAdUnitId,
+          isTesting: !!CONFIG.admob.testMode
+        });
+      })
+      .then(function(){
+        return AdMob.showRewardVideoAd();
+      })
+      .then(function(reward){
+        admobRewardedBusy = false;
+        return { rewarded:true, placement:placement, source:"capacitor", reward:reward };
+      })
+      .catch(function(err){
+        admobRewardedBusy = false;
+        var code = (err && err.code) ? String(err.code) : "";
+        return {
+          rewarded:false,
+          placement:placement,
+          source:"capacitor",
+          reason: code || String((err && err.message) || err)
+        };
+      });
   }
 
   function capacitorPurchase(sku){
@@ -182,7 +225,7 @@
     },
     products: CONFIG.products,
     showRewardedAd: function(placement){
-      if(CONFIG.mode === "capacitor") return capacitorRewardedAd(placement);
+      if(CONFIG.mode === "capacitor" && isNativeApp()) return capacitorRewardedAd(placement);
       return simulateRewardedAd(placement);
     },
     purchaseProduct: function(sku){

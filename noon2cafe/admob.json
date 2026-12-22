@@ -1,0 +1,4 @@
+{
+  "_note": "AdMob App ID (ca-app-pub-<16자리>~<10자리>). 지금은 Google 공식 테스트 App ID. AdMob 콘솔에서 눈투나잇 카페 앱을 추가하면 발급되는 실제 App ID로 교체하고, www/js/monetization.js의 admob.rewardedAdUnitId 와 testMode(false)도 함께 교체할 것. scripts/prepare_android.py 가 이 값을 AndroidManifest.xml의 com.google.android.gms.ads.APPLICATION_ID 메타데이터로 주입한다.",
+  "appId": "ca-app-pub-3940256099942544~3347511713"
+}
