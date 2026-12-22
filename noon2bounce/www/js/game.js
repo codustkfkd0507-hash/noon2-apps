@@ -542,14 +542,16 @@
       el.shopTrail.textContent = "탄 궤적 외형: " + (tier ? tier.name : "기본") + " · 확정 부품 " + (save.parts || 0) + "개" +
         (next ? (" · 다음 " + next.name + "까지 " + (next.at - (save.parts || 0)) + "개") : " · 모든 외형 해금!");
     }
-    if (save.adFree){
-      el.btnRemoveAds.classList.add("owned");
-      el.btnRemoveAds.disabled = true;
-      el.removeAdsLabel.textContent = "광고 제거 적용됨 ✓";
-    } else {
-      el.btnRemoveAds.classList.remove("owned");
-      el.btnRemoveAds.disabled = false;
-      el.removeAdsLabel.textContent = "광고 제거 · ₩4,900";
+    if (el.btnRemoveAds){
+      if (save.adFree){
+        el.btnRemoveAds.classList.add("owned");
+        el.btnRemoveAds.disabled = true;
+        if (el.removeAdsLabel) el.removeAdsLabel.textContent = "광고 제거 적용됨 ✓";
+      } else {
+        el.btnRemoveAds.classList.remove("owned");
+        el.btnRemoveAds.disabled = false;
+        if (el.removeAdsLabel) el.removeAdsLabel.textContent = "광고 제거 · ₩4,900";
+      }
     }
   }
 
@@ -649,6 +651,8 @@
   }
 
   function onRemoveAdsClick(){
+    /* v2.1.0: 인앱결제(Play Billing) 미도입 — 상점의 '광고 제거' 버튼은 숨김 처리. */
+    if (!el.btnRemoveAds) return;
     if (removeAdsBusy || save.adFree) return;
     removeAdsBusy = true;
     el.btnRemoveAds.disabled = true;
@@ -3020,7 +3024,7 @@
     });
     el.btnShopClose.addEventListener("click", closeShop);
     el.btnShopAd.addEventListener("click", onShopAdClick);
-    el.btnRemoveAds.addEventListener("click", onRemoveAdsClick);
+    if (el.btnRemoveAds) el.btnRemoveAds.addEventListener("click", onRemoveAdsClick);
     el.shopRows.addEventListener("click", function(e){
       const btn = e.target && e.target.closest ? e.target.closest("button[data-buy]") : null;
       if (btn) buyUpgrade(btn.getAttribute("data-buy"));

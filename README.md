@@ -4,8 +4,8 @@
 
 | 앱 | Android 패키지 | 버전 | 폴더 |
 | --- | --- | --- | --- |
-| 눈투나잇 카페: 힐링 방치형 카페 경영 | `com.noon2night.cafe` | 2.1.0 | [`noon2cafe/`](noon2cafe/) |
-| 눈투바운스 네온 갤러그 | `com.noon2bounce.beatshooter` | 2.0.0 | [`noon2bounce/`](noon2bounce/) |
+| 눈투나잇 카페: 힐링 방치형 카페 경영 | `com.noon2night.cafe` | 2.2.0 | [`noon2cafe/`](noon2cafe/) |
+| 눈투바운스 네온 갤러그 | `com.noon2bounce.beatshooter` | 2.1.0 | [`noon2bounce/`](noon2bounce/) |
 
 ## 공개 페이지 (GitHub Pages — `docs/`)
 

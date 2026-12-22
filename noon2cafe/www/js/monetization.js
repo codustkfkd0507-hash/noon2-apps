@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   눈투나잇 카페 v2 — 수익화 어댑터 (시뮬레이션 모드)
+   눈투나잇 카페 v2 — 수익화 어댑터 (AdMob 보상형 · 운영 모드)
    ------------------------------------------------------------
    · 보상형 광고 3종 / 소과금 상품 2종을 한 곳에서 관리
    · 결과 규격: 광고 completed | cancelled | failed
@@ -12,7 +12,7 @@
    출시(AdMob) 모드: CONFIG.mode = "capacitor"
    · 네이티브 앱(Capacitor Android)에서는 @capacitor-community/admob 보상형 광고를 호출
    · 일반 브라우저(미리보기)에서는 Capacitor 가 없으므로 기존 시뮬레이션 오버레이를 그대로 사용
-   · capacitorPurchase(인앱결제)는 아직 미구현(별도 Play Billing 작업)
+   · capacitorPurchase(인앱결제)는 아직 미구현(별도 Play Billing 작업) — 상점의 결제 버튼은 v2.2.0에서 숨김 처리
    ============================================================ */
 (function () {
   var CONFIG = {
@@ -20,9 +20,11 @@
     simulationAdSeconds: 4,
     simulationPurchaseDelayMs: 550,
     admob: {
-      /* Google 공식 테스트 보상형 광고 단위 ID. 실제 AdMob 광고 단위 ID로 교체하고 testMode:false 로 바꿀 것 */
-      rewardedAdUnitId: "ca-app-pub-3940256099942544/5224354917",
-      testMode: true
+      /* AdMob 콘솔 '눈투나잇 카페' 보상형 광고 단위 ID (운영용 실제 ID).
+         · 앱 AndroidManifest APPLICATION_ID: noon2cafe/admob.json (ca-app-pub-9330958239793871~8948985255)
+         · 테스트는 AdMob 콘솔 '테스트 기기' 등록으로 — 실제 ID로 본인 기기에서 광고를 클릭하면 무효 트래픽 */
+      rewardedAdUnitId: "ca-app-pub-9330958239793871/5901672593",
+      testMode: false
     },
     placements: {
       double_income: { id: "double_income", name: "수익 2배", rewardText: "10분 동안 온라인 수익 ×2" },

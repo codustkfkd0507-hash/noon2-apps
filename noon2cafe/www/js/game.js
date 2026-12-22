@@ -951,28 +951,9 @@
     scheduleSave();
   }
   function buyProduct(sku) {
-    var prod = findProduct(sku);
-    if (!prod) return;
-    if (sku === "remove_ads" && S.ads.removeAds) return;
-    if (sku === "starter_pack" && S.ads.starterPack) return;
-    M.purchaseProduct(sku).then(function (res) {
-      if (!res || res.status !== "success") { toast("결제를 취소했어요"); return; }
-      if (M.isProcessed(res.transactionId)) return;
-      M.markProcessed(res.transactionId);
-      if (sku === "remove_ads") {
-        S.ads.removeAds = true;
-        toast("광고 제거 적용 · 이제 보상을 바로 받아요", "gold", 2800);
-      } else if (sku === "starter_pack") {
-        S.ads.starterPack = true;
-        S.cosmetics.wallpaper = true;
-        S.coins += prod.rewardCoins;
-        S.stats.totalEarned += prod.rewardCoins;
-        toast("웰컴 스타터 팩 · +3,000 코인 + 한정 벽지 스킨", "gold", 2800);
-      }
-      if (audio) audio.playSfx("sale");
-      renderAll();
-      saveNow();
-    });
+    /* v2.2.0: 인앱결제(Play Billing) 미도입 — 상점의 결제 버튼(광고 제거·웰컴 스타터 팩)은 숨김 처리.
+       버튼이 다시 생기더라도 "결제를 취소했어요" 대신 준비 중 안내만 남긴다. */
+    toast("인앱결제는 준비 중이에요");
   }
 
   /* ============================================================
@@ -1530,18 +1511,7 @@
     });
     html += '</div>';
 
-    /* --- 소과금 상품 --- */
-    html += '<div class="section-title"><svg viewBox="0 0 24 24"><use href="#i-gift"/></svg>작은 상점<small>시뮬레이션 결제</small></div>';
-    html += '<div class="info-card">';
-    D.products.forEach(function (p) {
-      var owned = p.id === "remove_ads" ? S.ads.removeAds : S.ads.starterPack;
-      html += '<div class="shop-row">' +
-        '<div class="shop-main"><b>' + esc(p.name) + '</b><span>' + esc(p.desc) + '</span></div>' +
-        '<button class="row-btn' + (owned ? " ghost" : "") + '" data-action="shop" data-id="' + p.id + '"' + (owned ? " disabled" : "") + '>' + (owned ? "보유 중" : "₩" + fmtNum(p.priceKRW)) + '</button>' +
-        '</div>';
-    });
-    html += '<p style="font-size:10px;color:#8a7160;margin-top:6px;line-height:1.45">실제 출시 때 Google Play 결제로 연결돼요. 지금은 테스트용 시뮬레이션이에요.</p>';
-    html += '</div>';
+    /* --- 소과금 상품(인앱결제)은 v2.2.0에서 숨김 — Play Billing 도입 전까지 버튼을 노출하지 않는다 --- */
 
     /* --- 단골 도감 --- */
     html += '<div class="section-title"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg>단골 도감<small>' + Object.keys(S.regulars).length + ' / 6</small></div>';

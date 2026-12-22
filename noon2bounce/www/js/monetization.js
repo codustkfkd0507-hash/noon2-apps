@@ -16,11 +16,12 @@
   var CONFIG = {
     mode: "capacitor", /* "simulation" | "capacitor" */
 
-    /* Google AdMob — 아래 ID는 Google 공식 테스트 보상형 광고 단위 ID입니다.
-       Play Console 승인 후 실제 광고 단위 ID·App ID로 교체하고 testMode:false 로 바꾸세요. */
+    /* Google AdMob — AdMob 콘솔 '눈투바운스' 보상형 광고 단위 ID (운영용 실제 ID)
+       · 앱 AndroidManifest APPLICATION_ID: noon2bounce/admob.json (ca-app-pub-9330958239793871~2448165242)
+       · 테스트는 AdMob 콘솔 '테스트 기기' 등록으로 — 실제 ID로 본인 기기에서 광고를 클릭하면 무효 트래픽 */
     admob: {
-      rewardedAdUnitId: "ca-app-pub-3940256099942544/5224354917",
-      testMode: true
+      rewardedAdUnitId: "ca-app-pub-9330958239793871/9125254231",
+      testMode: false
     },
 
     /* Google Play 인앱결제 상품 ID(SKU) — Play Console > 수익 창출 > 제품에서 같은 ID로 등록 */
