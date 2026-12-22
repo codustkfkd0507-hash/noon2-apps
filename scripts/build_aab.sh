@@ -25,6 +25,16 @@ echo "=== [$APP] cap add android ==="
 echo "=== [$APP] cap sync android ==="
 (cd "$APP" && npx cap sync android)
 
+# Install the exact Android SDK platform the generated project asks for (best effort;
+# GitHub-hosted runners may not ship the newest API level yet)
+SDK_API="$(sed -n 's/.*compileSdkVersion *= *\([0-9][0-9]*\).*/\1/p' "$APP/android/variables.gradle" 2>/dev/null | head -1)"
+if [ -n "$SDK_API" ]; then
+  SDKMANAGER="$(command -v sdkmanager || echo "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
+  echo "=== [$APP] Android SDK platform $SDK_API ==="
+  yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+  "$SDKMANAGER" "platforms;android-$SDK_API" >/dev/null 2>&1 || echo "sdkmanager platform install skipped/failed (AGP may auto-download)"
+fi
+
 echo "=== [$APP] prepare android project (version $VERSION_CODE) ==="
 python3 scripts/prepare_android.py "$APP" "$VERSION_CODE"
 
