@@ -28,11 +28,16 @@ echo "=== [$APP] cap sync android ==="
 # Install the exact Android SDK platform the generated project asks for (best effort;
 # GitHub-hosted runners may not ship the newest API level yet)
 SDK_API="$(sed -n 's/.*compileSdkVersion *= *\([0-9][0-9]*\).*/\1/p' "$APP/android/variables.gradle" 2>/dev/null | head -1)"
-if [ -n "$SDK_API" ]; then
-  SDKMANAGER="$(command -v sdkmanager || echo "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager")"
-  echo "=== [$APP] Android SDK platform $SDK_API ==="
+SDKROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+SDKMANAGER="$(command -v sdkmanager || true)"
+if [ -z "$SDKMANAGER" ] && [ -n "$SDKROOT" ]; then
+  SDKMANAGER="$(ls -d "$SDKROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1 || true)"
+fi
+if [ -n "$SDK_API" ] && [ -n "$SDKMANAGER" ] && [ -x "$SDKMANAGER" ]; then
+  echo "=== [$APP] Android SDK platform $SDK_API ($SDKMANAGER) ==="
   yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
   "$SDKMANAGER" "platforms;android-$SDK_API" >/dev/null 2>&1 || echo "sdkmanager platform install skipped/failed (AGP may auto-download)"
+  "$SDKMANAGER" "build-tools;$SDK_API.0.0" >/dev/null 2>&1 || true
 fi
 
 echo "=== [$APP] prepare android project (version $VERSION_CODE) ==="
