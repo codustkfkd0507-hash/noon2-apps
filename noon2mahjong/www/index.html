@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#3c2a1f">
+<title>눈투나잇 마작</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="library" data-tileset="classic">
+
+<div id="app">
+
+  <!-- ================= HOME ================= -->
+  <section id="home" class="screen home" aria-label="홈">
+    <div class="home-inner">
+      <div class="home-top">
+        <span class="coin-pill home-coin" id="homeCoinPill" aria-label="보유 코인">
+          <svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9" fill="#f2c14e" stroke="#a8751f" stroke-width="2"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#c98f2c" stroke-width="1.6"/></svg>
+          <b id="homeCoinNum">30</b>
+        </span>
+        <button id="btnHomeSettings" class="icon-btn glass" aria-label="설정">
+          <svg viewBox="0 0 24 24" class="ic"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.4-1.9-3.3-2.3.9a7.7 7.7 0 0 0-2.6-1.5L14 2.7h-3.8l-.5 2.5a7.7 7.7 0 0 0-2.6 1.5l-2.3-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.3-.9a7.7 7.7 0 0 0 2.6 1.5l.5 2.5H14l.5-2.5a7.7 7.7 0 0 0 2.6-1.5l2.3.9 1.9-3.3-1.9-1.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" transform="translate(0 1.2) scale(1 .93)"/></svg>
+        </button>
+      </div>
+
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 120 96" aria-hidden="true">
+          <defs>
+            <linearGradient id="bmT" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#efe0c4"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="50" r="42" fill="#1d2a44" opacity="0.34"/>
+          <g transform="rotate(-9 40 52)">
+            <rect x="14" y="25" width="42" height="54" rx="9" fill="#c7a97c"/>
+            <rect x="14" y="17" width="42" height="54" rx="9" fill="url(#bmT)" stroke="#d8c29c" stroke-width="1.6"/>
+            <svg x="16" y="22" width="40" height="44" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M64 12 A38 38 0 1 0 64 88 A27 27 0 1 1 64 12 Z" fill="#f2c94c" stroke="#c6902a" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M79 19 l2.6 5.4 5.9.9 -4.3 4.1 1 5.9 -5.2-2.8 -5.2 2.8 1-5.9 -4.3-4.1 5.9-.9 Z" fill="#f2c94c" stroke="#c6902a" stroke-width="2"/>
+              <path d="M82 56 l1.8 3.8 4.2.5 -3 2.9 .7 4.2 -3.7-2 -3.7 2 .7-4.2 -3-2.9 4.2-.5 Z" fill="#f2c94c" stroke="#c6902a" stroke-width="1.8"/>
+            </svg>
+          </g>
+          <g transform="rotate(8 80 52)">
+            <rect x="64" y="25" width="42" height="54" rx="9" fill="#c7a97c"/>
+            <rect x="64" y="17" width="42" height="54" rx="9" fill="url(#bmT)" stroke="#d8c29c" stroke-width="1.6"/>
+            <svg x="64" y="22" width="40" height="44" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 92 Q48 70 50 54" stroke="#7d9b76" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M48 74 q-16-4 -22-16 q16 0 22 16 Z" fill="#7d9b76" stroke="#55744f" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M52 66 q16-2 24-14 q-16-2 -24 14 Z" fill="#8fae88" stroke="#55744f" stroke-width="4" stroke-linejoin="round"/>
+              <circle cx="50" cy="22" r="12.5" fill="#f0a9b8"/><circle cx="67" cy="27" r="12.5" fill="#f0a9b8"/><circle cx="60" cy="43" r="12.5" fill="#f0a9b8"/><circle cx="40" cy="43" r="12.5" fill="#f0a9b8"/><circle cx="33" cy="27" r="12.5" fill="#f0a9b8"/>
+              <circle cx="50" cy="35" r="8.5" fill="#e2ad4a"/>
+            </svg>
+          </g>
+          <circle cx="60" cy="9" r="7" fill="#f4ecd8" opacity="0.85"/>
+          <circle cx="64" cy="7" r="6" fill="#22324d"/>
+        </svg>
+        <h1 class="brand-title">눈투나잇 마작</h1>
+        <p class="brand-sub" id="homeTagline">천천히, 같은 그림 패 두 장을 찾아보세요.</p>
+      </div>
+
+      <button id="btnStart" class="btn-primary btn-start">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
+        <span id="btnStartLabel">스테이지 1 · 첫걸음</span>
+      </button>
+      <button id="btnResume" class="btn-secondary btn-resume hidden">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M5 12a7 7 0 1 1 2 4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 19v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="btnResumeLabel">이어서 하기</span>
+      </button>
+
+      <div class="card daily-card">
+        <div class="daily-head">
+          <div>
+            <div class="daily-title">오늘의 도전</div>
+            <div class="daily-date" id="dailyDateLabel">12월 24일 목요일</div>
+          </div>
+          <div class="daily-streak" id="dailyStreak">도장 0개</div>
+        </div>
+        <div id="calendar" class="calendar" aria-label="이번 달 도장 달력"></div>
+        <button id="btnDaily" class="btn-daily">
+          <svg viewBox="0 0 24 24" class="ic"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m8.6 15 2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="btnDailyLabel">오늘의 도전 시작</span>
+        </button>
+      </div>
+
+      <div class="home-actions">
+        <button id="btnStages" class="btn-tile">
+          <svg viewBox="0 0 24 24" class="ic"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <span>스테이지 선택</span>
+        </button>
+        <button id="btnTheme" class="btn-tile">
+          <svg viewBox="0 0 24 24" class="ic"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 2-.8 2-1.8 0-.7-.4-1.2-.4-1.9 0-1 .8-1.8 1.9-1.8h1.6a3.4 3.4 0 0 0 3.4-3.4c0-4.4-3.8-8.1-8.5-8.1Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.8" cy="11" r="1.4" fill="currentColor"/><circle cx="10.8" cy="7.4" r="1.4" fill="currentColor"/><circle cx="15" cy="8.2" r="1.4" fill="currentColor"/><circle cx="17" cy="11.8" r="1.4" fill="currentColor"/></svg>
+          <span>테마 · 타일</span>
+        </button>
+      </div>
+      <button id="btnHow" class="link-btn">플레이 방법 보기</button>
+      <p class="home-foot">시간 제한 없이, 내 속도로 천천히 · 완전 오프라인</p>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="game" class="screen game hidden" aria-label="게임">
+    <header class="topbar">
+      <button id="btnHome" class="icon-btn glass" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M4 11.5 12 4.5l8 7M6.3 10v9.2h11.4V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="top-title">
+        <span id="topTitle">스테이지 1 · 첫걸음</span>
+        <span id="timer" class="timer hidden">00:00</span>
+      </div>
+      <div class="top-right">
+        <span class="coin-pill" id="coinPill" aria-label="보유 코인">
+          <svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9" fill="#f2c14e" stroke="#a8751f" stroke-width="2"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#c98f2c" stroke-width="1.6"/></svg>
+          <b id="coinNum">30</b>
+        </span>
+        <button id="btnSound" class="icon-btn glass" aria-label="소리 켜기/끄기">
+          <svg viewBox="0 0 24 24" class="ic" id="soundIconOn"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5H4Z" fill="currentColor"/><path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.8 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" class="ic hidden" id="soundIconOff"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5H4Z" fill="currentColor"/><path d="m15.5 9.5 4.5 5M20 9.5l-4.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnSettings" class="icon-btn glass" aria-label="설정·테마">
+          <svg viewBox="0 0 24 24" class="ic"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h8M16 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="hud" id="hud">
+      <div class="stat"><span class="stat-label">스테이지</span><span class="stat-value" id="stStage">1</span></div>
+      <div class="stat"><span class="stat-label">남은 패</span><span class="stat-value" id="stLeft">16</span></div>
+      <div class="stat stat-matches"><span class="stat-label">가능한 짝</span><span class="stat-value" id="stMatches">—</span></div>
+      <div class="stat"><span class="stat-label">점수</span><span class="stat-value" id="stScore">0</span></div>
+      <div class="stat"><span class="stat-label">콤보</span><span class="stat-value" id="stCombo">×0</span></div>
+    </div>
+
+    <div id="boardArea" class="board-area">
+      <div id="banner" class="banner hidden" role="status">
+        <span id="bannerText">더 이상 맞출 짝이 없어요. 섞어볼까요?</span>
+        <button id="bannerBtn" class="banner-btn">섞기</button>
+      </div>
+      <div id="board" class="board"></div>
+      <div id="fx" class="fx" aria-hidden="true"></div>
+    </div>
+
+    <footer class="dock" id="dock">
+      <button id="btnHint" class="tool">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" class="ic"><path d="M9 18h6M10 21h4M12 3a6.2 6.2 0 0 0-3.6 11.2c.7.5 1.1 1.2 1.1 2h5c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="tool-label">힌트</span>
+        <span class="tool-badge" id="hintBadge">무료 1</span>
+      </button>
+      <button id="btnUndo" class="tool">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" class="ic"><path d="M9 7 4.5 11.5 9 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11.5h9.2a5.3 5.3 0 0 1 0 10.6H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" transform="translate(0 -4.2)"/></svg></span>
+        <span class="tool-label">되돌리기</span>
+        <span class="tool-badge" id="undoBadge">무료</span>
+      </button>
+      <button id="btnShuffle" class="tool">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" class="ic"><path d="M4 7h3.2c4.6 0 5 10 9.6 10H20M4 17h3.2c1.4 0 2.3-.8 3.1-1.8M20 7h-3.2c-1.4 0-2.3.8-3.1 1.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="m17.4 4.3 2.8 2.7-2.8 2.7M17.4 14.3l2.8 2.7-2.8 2.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="tool-label">섞기</span>
+        <span class="tool-badge" id="shuffleBadge">무료 1</span>
+      </button>
+      <button id="btnRestart" class="tool">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" class="ic"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.8 4.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="tool-label">재시작</span>
+        <span class="tool-badge" id="restartBadge">무료</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- overlays -->
+  <div id="scrim" class="scrim hidden"></div>
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">테마 · 타일</h2>
+      <button id="sheetClose" class="icon-btn" aria-label="닫기">
+        <svg viewBox="0 0 24 24" class="ic"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div id="sheetBody" class="sheet-body"></div>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div id="modalCard" class="modal-card"></div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

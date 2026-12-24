@@ -1,0 +1,12 @@
+{
+  "appId": "com.noon2night.mahjong",
+  "appName": "눈투나잇 마작",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#3c2a1f"
+  }
+}

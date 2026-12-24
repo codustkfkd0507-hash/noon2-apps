@@ -1,0 +1,26 @@
+{
+  "name": "noon2mahjong",
+  "version": "1.0.0",
+  "private": true,
+  "description": "눈투나잇 마작 (Noon2Night Mahjong) v1.0.0 — 힐링 마작 솔리테어(48~144패 · 3~5층) 정적 웹 앱 + Capacitor Android 패키지 (광고 없음 · 무료판)",
+  "author": "Noon2Night",
+  "license": "UNLICENSED",
+  "scripts": {
+    "serve:www": "python3 -m http.server 8080 --directory www",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "android:aab": "cd android && ./gradlew bundleRelease",
+    "android:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
