@@ -1,0 +1,48 @@
+name: Build Mahjong Android AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode override (empty = noon2mahjong/version_code.txt)"
+        type: string
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - 'noon2mahjong/**'
+      - '.github/workflows/build-mahjong-aab.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CI: "true"
+      RUN_NUMBER: ${{ github.run_number }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Accept Android SDK licenses
+        run: |
+          SDKROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SM="$(command -v sdkmanager || ls -d "$SDKROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1 || true)"
+          echo "sdkmanager=$SM"
+          if [ -n "$SM" ]; then yes | "$SM" --licenses >/dev/null 2>&1 || true; fi
+      - name: Build AAB
+        run: VERSION_CODE_IN="${{ github.event.inputs.version_code }}" bash noon2mahjong/ci/build_mahjong_aab.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noon2mahjong-aab-v${{ github.run_number }}
+          path: noon2mahjong/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
