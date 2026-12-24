@@ -21,6 +21,7 @@
 - 워크플로(카페·바운스): `.github/workflows/build-android-aab.yml` (Actions 탭에서 **Run workflow** 수동 실행, 또는 `main` 푸시 시 자동 실행)
 - 워크플로(마작): `.github/workflows/build-mahjong-aab.yml` — `noon2mahjong/**` 변경이 `main` 에 푸시될 때 자동 실행(또는 Actions 탭에서 **Run workflow** 수동 실행, `version_code` 입력으로 versionCode 덮어쓰기 가능)
   - 마작 `versionCode` 는 `noon2mahjong/version_code.txt` 값(현재 `1`)을 사용합니다. Play Console 에 새 빌드를 올리기 전에 이 파일의 숫자를 올려 주세요.
+  - 마작 빌드 스크립트는 `noon2mahjong/ci/build_mahjong_aab.sh` 에 있습니다(AdMob 미연결 — `admob.json` 없음).
 - 실행: Node 24 · JDK 21 · Android SDK → `npm install` → `npx cap add android` → `npx cap sync android` → `scripts/prepare_android.py` → `./gradlew bundleRelease` → Artifact 업로드
 - 결과물: Actions 실행 화면 아래 **Artifacts → `noon2-aab-run<N>`** (마작은 `noon2mahjong-aab-v<N>`) 에서 `app-release.aab` 다운로드
 
